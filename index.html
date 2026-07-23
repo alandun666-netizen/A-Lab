@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>刺儿头生长 · SPIKY GROWTH</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<aside class="sidebar"></aside>
+<main class="main" id="app"></main>
+
+<script>
+/* ===========================================================
+   刺儿头生长 · 单页站点（哈希路由）
+   路由：#/  #/exhibition  #/designers  #/works  #/d/<slug>
+   =========================================================== */
+
+const P_POSTER = '../动态海报/';
+const P_WORK   = '../作品征集/';
+
+const DESIGNERS = [
+  {slug:'zhouxiaoran', name:'周小冉', en:'ZHOU Xiaoran', work:'梦幻人类 · 投影雕塑装置', medium:'投影 · 雕塑装置'},
+  {slug:'aiyumeng',    name:'艾语萌', en:'AI Yumeng',    work:'《聊斋志异》网络语言译本', medium:'概念书籍 · 平面'},
+  {slug:'guiyao',      name:'呙瑶',   en:'GUO Yao',      work:'Womb Autonomy 子宫自主权', medium:'纤维装置 · AI 影像'},
+  {slug:'diaoweiting', name:'刁维婷', en:'DIAO Weiting', work:'Edgelands · 边缘地生长',   medium:'空间 · 综合材料'},
+  {slug:'yangyuanshen',name:'杨源深', en:'YANG Yuanshen',work:'《0:00 A.M.》动画短片',     medium:'动画短片'},
+  {slug:'geshitong',   name:'葛思彤', en:'GE Shitong',   work:'The Look · 算法凝视',       medium:'实时交互 · 摄像头'},
+  {slug:'wangziwu',    name:'王子午', en:'WANG Ziwu',    work:'《Chat：TH-108-SDP》',     medium:'AI 短片'},
+  {slug:'houshubo',    name:'侯淑博', en:'HOU Shubo',    work:'倒塌下的喘息 / 荒芜之躯',    medium:'装置 · 数字雕塑'},
+];
+const dIndex = s => DESIGNERS.findIndex(d=>d.slug===s);
+
+/* ---------- 小工具 ---------- */
+const gallery = (imgs, cls='cols-2', alt='') =>
+  `<div class="gallery ${cls}" data-gallery>${imgs.map(p=>`<figure><img src="${p}" loading="lazy" alt="${alt}"></figure>`).join('')}</div>`;
+
+const prevNext = (slug) => {
+  const i = dIndex(slug);
+  const prev = i>0 ? DESIGNERS[i-1] : null;
+  const next = i<DESIGNERS.length-1 ? DESIGNERS[i+1] : null;
+  return `<div class="prev-next">
+    ${prev?`<a href="#/d/${prev.slug}"><span class="lbl">← Prev</span>${prev.name}</a>`
+          :`<a href="#/designers"><span class="lbl">← Index</span>设计师简介</a>`}
+    ${next?`<a href="#/d/${next.slug}" class="n"><span class="lbl">Next →</span>${next.name}</a>`
+          :`<a href="#/designers" class="n"><span class="lbl">Index →</span>设计师简介</a>`}
+  </div>`;
+};
+
+const designerHead = (d) => `
+  <a href="#/designers" class="backlink">← 设计师简介</a>
+  <div class="eyebrow">Artist ${String(dIndex(d.slug)+1).padStart(2,'0')} · ${d.en}</div>`;
+
+/* ---------- 各设计师详情 ---------- */
+const DETAIL = {
+  zhouxiaoran:(d)=>`
+    ${designerHead(d)}
+    <h1 class="page-title">梦幻<span class="zh-accent">人类</span></h1>
+    <p class="page-sub">周小冉 · 投影 × 雕塑装置。把网络评论的狂热话语投射到人像雕塑之上，凝视一场关于"被观看与被赞美"的当代景观。</p>
+    <div class="meta-grid">
+      <div class="cell"><div class="k">创作者 Artist</div><div class="v">周小冉 ZHOU Xiaoran</div></div>
+      <div class="cell"><div class="k">媒介 Medium</div><div class="v">投影 · 雕塑装置</div></div>
+      <div class="cell"><div class="k">主题 Theme</div><div class="v">网络评论文化 · 数字凝视</div></div>
+      <div class="cell"><div class="k">形式 Format</div><div class="v">作品投稿 · 图集</div></div>
+    </div>
+    <div class="prose" style="max-width:74ch;">
+      <p class="lede">雪白的人像雕塑被"萌物""CUTEEEE""你是我的救赎""梦幻人类"等荧光弹幕包裹，观众在暗室里看到的不再是脸孔本身，而是覆盖其上的、由网络语言编织的第二层皮肤。</p>
+      <p>当赞美成为一种批量生产的语言，"可爱"与"救赎"这类词汇被反复涂抹在陌生人的形象之上，个体逐渐消融为一个可供投射欲望的屏幕。作品借投影的流动与雕塑的静止之间的张力，追问：我们究竟在凝视一个人，还是在凝视自己想象出的"梦幻人类"？</p>
+    </div>
+    <div class="section-head"><h2>作品图集</h2><span class="en">Documentation</span></div>
+    ${gallery(Array.from({length:5},(_,i)=>`assets/pdf/zhouxiaoran_${String(i+1).padStart(2,'0')}.png`),'cols-2 pages','周小冉 作品')}
+    ${prevNext('zhouxiaoran')}`,
+
+  aiyumeng:(d)=>`
+    ${designerHead(d)}
+    <h1 class="page-title">《聊斋志异》<span class="zh-accent">网络语言译本</span></h1>
+    <p class="page-sub">艾语萌 · 概念书籍 / 平面。将口语化、网络化的解说文本与雕版古籍并置，逼迫读者重新审视"媒介即信息"。</p>
+    <div class="meta-grid">
+      <div class="cell"><div class="k">创作者 Artist</div><div class="v">艾语萌 AI Yumeng</div></div>
+      <div class="cell"><div class="k">媒介 Medium</div><div class="v">概念书籍 · 平面设计</div></div>
+      <div class="cell"><div class="k">关键词 Keywords</div><div class="v">媒介即信息 · Z 世代语态</div></div>
+      <div class="cell"><div class="k">形态 Form</div><div class="v">概念书籍项目</div></div>
+    </div>
+    <div class="prose" style="max-width:74ch;">
+      <p class="lede">马歇尔·麦克卢汉提出"媒介即信息"——媒介从来不是中立的载体，信息与其传播媒介之间存在共生关系。与互联网同步成长的 Z 世代，发展出加入表情包、emoji、颜文字的新沟通方式，以弥补文本交流中非语言线索的缺失。</p>
+      <p>《聊斋志异》网络语言译本是一个概念书籍项目。根据书籍解说视频"语言浅白、依赖图像与视听媒介"的特点，将其中过于浅白、口语化、网络语言化的文本与雕版古籍并置于同一书籍媒介中，进行去语境化、陌生化的处理，迫使读者重新感知这一特点，继而完成对这一现象的思辨。</p>
+    </div>
+    <div class="section-head"><h2>作品图集</h2><span class="en">Documentation</span></div>
+    ${gallery([P_WORK+'艾语萌/微信图片_20260723003943.jpg',P_WORK+'艾语萌/微信图片_20260723003954.jpg'],'cols-2','艾语萌 作品')}
+    ${prevNext('aiyumeng')}`,
+
+  guiyao:(d)=>`
+    ${designerHead(d)}
+    <h1 class="page-title">Womb <span class="zh-accent">Autonomy</span></h1>
+    <p class="page-sub">呙瑶 · 子宫自主权 —— 纤维装置结合 AI 原创影像的跨媒介作品，聚焦当代女性生育自主权与身体的自我认同。</p>
+    <div class="meta-grid">
+      <div class="cell"><div class="k">创作者 Artist</div><div class="v">呙瑶 GUO Yao</div></div>
+      <div class="cell"><div class="k">作品 Title</div><div class="v">Womb Autonomy<br>子宫自主权</div></div>
+      <div class="cell"><div class="k">材料 Material</div><div class="v">棉花 · 欧根纱 · 红色棉线 · AI 影像</div></div>
+      <div class="cell"><div class="k">尺寸 Size</div><div class="v">展柱 25×25×120cm<br>占地 180×180cm</div></div>
+    </div>
+    <div class="prose" style="max-width:74ch;">
+      <p class="lede">作品以实体装置结合 AI 原创影像的跨媒介形式呈现。棉花与欧根纱象征生命本源的柔软纯粹，红线具象代表世俗规训、舆论枷锁与身心束缚。</p>
+      <p>配套的三分钟 AI 短片，视觉由暗黑怪诞逐步转向温暖治愈，完整刻画女性从被动裹挟、内心内耗，到挣脱束缚、接纳自我、掌握身体选择权的全过程。作品意在消解生育议题的羞耻感与刻板偏见，呼吁社会尊重女性自主的生育抉择，看见女性独立的个体价值。</p>
+      <h3>展陈方案</h3>
+      <p>整体区域 1.8m×1.8m，形成独立完整的沉浸式观赏空间。主体为 25×25×120cm 立式展柱，柱顶放置 17 寸显示屏循环播放 AI 主题短片，辅以笔记本电脑维持视频持续播放与设备调试。装置主材：棉花、欧根纱、红色棉线、铁丝。</p>
+    </div>
+    <div class="section-head"><h2>作品图集</h2><span class="en">Documentation</span></div>
+    ${gallery([
+      P_WORK+'呙瑶/微信图片_2026-07-23_004122_223.jpg',
+      P_WORK+'呙瑶/微信图片_2026-07-23_004127_611.jpg',
+      P_WORK+'呙瑶/微信图片_2026-07-23_004131_346.jpg',
+      P_WORK+'呙瑶/微信图片_2026-07-23_004134_448.jpg'],'cols-2','呙瑶 Womb Autonomy')}
+    ${prevNext('guiyao')}`,
+
+  diaoweiting:(d)=>`
+    ${designerHead(d)}
+    <h1 class="page-title">Edge<span class="zh-accent">lands</span></h1>
+    <p class="page-sub">刁维婷 (TIN) · 边缘地生长 —— 一种介于秩序与无序之间的空间状态，一种拒绝被规划的"中间状态"。</p>
+    <div class="meta-grid">
+      <div class="cell"><div class="k">创作者 Artist</div><div class="v">刁维婷 DIAO Weiting / TIN</div></div>
+      <div class="cell"><div class="k">作品集 Works</div><div class="v">TIN FINE ART PROJECT<br>2017 — 2025</div></div>
+      <div class="cell"><div class="k">教育 Education</div><div class="v">湖北美术学院 · 展示空间设计<br>Goldsmiths, UoL · 设计系</div></div>
+      <div class="cell"><div class="k">展览 Exhibited</div><div class="v">深港双年展 · 深圳双创周</div></div>
+    </div>
+    <div class="prose" style="max-width:74ch;">
+      <p class="lede">"我观察一种由植物生成的空间状态：介于秩序与无序之间，处于人类城市系统的边缘，却以其自身的生长逻辑持续侵蚀、重绘边界。"</p>
+      <p>Edgelands 不只是地理概念，更是一种对抗规划逻辑的存在方式——它揭示"秩序化城市"下隐藏的非人生命力与物质抵抗。我一直处在这种无法被规划、也无法被接纳成为秩序一部分的 liminal 状态里（一种社会身份向另一种身份的过渡，包括性别；我无法进入任何被标签化的叙事）。植物的攻击性，也许正是我在表达关于自身存在的矛盾。</p>
+      <p style="color:var(--muted);font-size:14px;font-style:italic;">Selected works ── 盒子 box (2024) · 笼子 cage (2025) · 修女 nun (2025)，270×390mm。</p>
+    </div>
+    <div class="section-head"><h2>作品集 · Portfolio</h2><span class="en">2017 — 2025</span></div>
+    ${gallery(Array.from({length:10},(_,i)=>`assets/pdf/diaoweiting_${String(i+1).padStart(2,'0')}.png`),'cols-2 pages','刁维婷 TIN FINE ART')}
+    ${prevNext('diaoweiting')}`,
+
+  yangyuanshen:(d)=>`
+    ${designerHead(d)}
+    <h1 class="page-title">《0:00 <span class="zh-accent">A.M.</span>》</h1>
+    <p class="page-sub">杨源深 · 动画短片（2022，3min）。加班多日的上班族在深夜回家，过度疲惫让时间与空间发生错位——玄关变成无边的汪洋。</p>
+    <div class="meta-grid">
+      <div class="cell"><div class="k">创作者 Artist</div><div class="v">杨源深 YANG Yuanshen</div></div>
+      <div class="cell"><div class="k">类别 Category</div><div class="v">动画短片 Animation</div></div>
+      <div class="cell"><div class="k">规格 Spec</div><div class="v">HD1080 · 1920×1080 · Stereo · 3min</div></div>
+      <div class="cell"><div class="k">年份 Year</div><div class="v">2022</div></div>
+    </div>
+    <div class="linkchips"><a class="chip" href="https://95.gigafile.nu/0112-f976420cfb39e41da9d057c0c31f7df29" target="_blank" rel="noopener">▶ 影片下载链接 Download</a></div>
+    <div class="prose" style="max-width:74ch;">
+      <h3>作品简介 Synopsis</h3>
+      <p>晚上 11 点 59 分，连续加班多日的上班族终于回到了家中。过度的疲惫使他的行为与思维发生错位：时间变得漫长没有尽头，玄关也变成无边无际的汪洋大海。他感觉自己在这个狭小的空间里度过了很久，但现实也就一分钟而已。0 点了，他还是倒在玄关睡着了。</p>
+      <p style="color:var(--muted);font-size:14px;">At 11:59 p.m., a white-collar worker who has been working overtime for days finally arrived home. Excessive exhaustion caused his behavior and thinking to misalign — time is endless, and the entrance hall became a boundless sea.</p>
+      <h3>导演阐述 Concept</h3>
+      <p>这是根据我大学期间在大厂实习的经历制作的动画。当时学校与公司两边跑，这种疲劳对初入社会的人来说难以承受。但我真正想探讨的是"时间"这一概念——"主观时间"与"客观时间"的差异。人在清醒时尚且存在差异（下课休息的十分钟有时特别紧张、有时特别漫长），这种差异在疲劳时更加明显。因此我把片名设定为"0:00 A.M."这个混乱的时间概念。</p>
+      <h3>导演简介 CV</h3>
+      <p>1996 年生于山西太原。本科毕业于浙江传媒学院动画系，2024 年研究生毕业于东京工艺大学动画研究领域。国际动画协会 (ASIFA) 青年会员。</p>
+    </div>
+    <div class="section-head"><h2>参展与获奖</h2><span class="en">Awards &amp; Selections</span></div>
+    <ul class="tick-list" style="column-count:2;">
+      <li>第 21 届 ISFVF 北京电影学院国际学生影视作品展 入围（中国·北京）</li>
+      <li>2024 北京电影学院动画学院奖 入围（中国·北京）</li>
+      <li>ANIMART FESTIVAL 入围（希腊）</li>
+      <li>II International Animation Film Festival "Animur" 入围（俄罗斯·伯力）</li>
+      <li>Crazy Talented Asians &amp; Friends 最佳 2D 动画短片（美国·纽约）</li>
+      <li>TIAF 德黑兰国际动画节 入围（伊朗）</li>
+      <li>2023 第三届搜狐青幕计划 入围（中国）</li>
+      <li>ABI Film Festival 入围（欧洲）</li>
+      <li>Thessaloniki Animation Festival 入围（塞萨洛尼基）</li>
+      <li>2023 希腊动画节 入围（希腊）</li>
+      <li>Canlandıranlar Animation Film Festival 最佳学生电影提名（美国·纽约）</li>
+      <li>Animex Screen 电影节 入围（欧洲）</li>
+      <li>Animated Expressions Expo 电影节 入围（欧洲）</li>
+      <li>2024 米子映画事变 本乡奖（日本）</li>
+      <li>2024 映像作家 100 人计划 入围（日本）</li>
+    </ul>
+    ${prevNext('yangyuanshen')}`,
+
+  geshitong:(d)=>`
+    ${designerHead(d)}
+    <h1 class="page-title">The <span class="zh-accent">Look</span></h1>
+    <p class="page-sub">葛思彤 · 算法凝视 —— 一组实时摄像头交互作品：当你注视屏幕，屏幕也在用生物识别的方式凝视、记录、规训着你。</p>
+    <div class="meta-grid">
+      <div class="cell"><div class="k">创作者 Artist</div><div class="v">葛思彤 GE Shitong</div></div>
+      <div class="cell"><div class="k">媒介 Medium</div><div class="v">实时交互 · 摄像头 · Web</div></div>
+      <div class="cell"><div class="k">主题 Theme</div><div class="v">监控 · 凝视 · 权力让渡</div></div>
+      <div class="cell"><div class="k">技术 Tech</div><div class="v">MediaPipe FaceMesh</div></div>
+    </div>
+    <div class="prose" style="max-width:74ch;">
+      <p class="lede">我们早已习惯被看见——被摄像头、被算法、被无处不在的生物识别系统。The Look 把这种"被凝视"翻转过来，让观众在体验中意识到：凝视从来不是单向的，而是一场持续的权力让渡。</p>
+      <p style="color:var(--red);font-size:14px;font-weight:600;">⚠ 以下为实时交互作品，需要摄像头权限，请点击卡片在新窗口中打开体验。</p>
+    </div>
+    <div class="section-head"><h2>交互作品 · Live</h2><span class="en">Open in new tab</span></div>
+    <a class="live-card" href="${P_WORK}葛思彤/右边.html" target="_blank" rel="noopener"><div><div class="lc-t">算法凝视 v1.0.4</div><div class="lc-sub">生物识别监控系统 · Biometric Surveillance</div></div><div class="lc-arrow">↗</div></a>
+    <a class="live-card" href="${P_WORK}葛思彤/中间屏幕.html" target="_blank" rel="noopener"><div><div class="lc-t">权力让渡 · 固定几何</div><div class="lc-sub">The Handover of Power</div></div><div class="lc-arrow">↗</div></a>
+    <a class="live-card" href="${P_WORK}葛思彤/左边.html" target="_blank" rel="noopener"><div><div class="lc-t">Archive of Blinks</div><div class="lc-sub">眨眼档案 · 被记录的凝视</div></div><div class="lc-arrow">↗</div></a>
+    <div class="section-head"><h2>作品文档</h2><span class="en">The Look · PDF</span></div>
+    ${gallery(['assets/pdf/geshitong_01.png','assets/pdf/geshitong_02.png'],'cols-2 pages','The Look 葛思彤')}
+    ${prevNext('geshitong')}`,
+
+  wangziwu:(d)=>`
+    ${designerHead(d)}
+    <h1 class="page-title">《Chat：<span class="zh-accent">TH-108-SDP</span>》</h1>
+    <p class="page-sub">王子午 · AI 短片。基于一则未被报道的异宠暴力阉割交易造假事件，通过一个 AI 虚拟新闻系统的生成与异变构建叙事。</p>
+    <div class="meta-grid">
+      <div class="cell"><div class="k">创作者 Artist</div><div class="v">王子午 WANG Ziwu</div></div>
+      <div class="cell"><div class="k">媒介 Medium</div><div class="v">AI 短片</div></div>
+      <div class="cell"><div class="k">规格 Spec</div><div class="v">6:21 · 1920×1080 · 立体声</div></div>
+      <div class="cell"><div class="k">年份 Year</div><div class="v">2026</div></div>
+    </div>
+    <div class="section-head"><h2>影片</h2><span class="en">Film</span></div>
+    <div class="video-block">
+      <video controls preload="metadata" poster="${P_WORK}王子午/横板海报.png">
+        <source src="${P_WORK}王子午/《Chat：TH-108-SDP》.mp4" type="video/mp4">您的浏览器不支持视频播放。
+      </video>
+    </div>
+    <div class="prose" style="max-width:74ch;">
+      <p class="lede">在这个作品中，新闻在真实与记录中失效，转而被强调为一种媒介载体，映射人类内心的欲望，从而成为人类中心的文明世界的影像切片。</p>
+      <p>短片在神话意象与人工智能语境之间展开，追问：当技术成为欲望的生产装置，伦理是否仍然具有约束力？在人性冲动与技术能力不断扩张的时代，我们又应如何界定欲望的边界？短片试图在现实暴力与算法演绎之间建立一条反思路径。</p>
+    </div>
+    <div class="section-head"><h2>海报</h2><span class="en">Posters</span></div>
+    <div class="poster-pair" data-gallery>
+      <figure><img src="${P_WORK}王子午/横板海报.png" loading="lazy" alt="横版海报"></figure>
+      <figure><img src="${P_WORK}王子午/竖版海报.png" loading="lazy" alt="竖版海报"></figure>
+    </div>
+    ${prevNext('wangziwu')}`,
+
+  houshubo:(d)=>{
+    const P1=['DSC00765_副本.JPG','DSC00767_副本.JPG','DSC00781_副本.JPG','DSC00782_副本.JPG','DSC01082.JPG','DSC01242.JPG','DSC01317.JPG','IMG_7615.JPG'].map(f=>P_WORK+'侯淑博/项目1-倒塌下的喘息/项目1照片打包/'+f);
+    const P2=['1.png','2.png','3.png','4.png','5.JPG','6.JPG','7.JPG','8.JPG','9.JPG','10.png'].map(f=>P_WORK+'侯淑博/项目2-荒芜之躯/项目2照片打包/'+f);
+    return `
+    ${designerHead(d)}
+    <h1 class="page-title">劳动 · 废墟 · <span class="zh-accent">重生</span></h1>
+    <p class="page-sub">侯淑博 · 两组以材料、装置与数字雕塑探讨劳动、身体、权力与自然修复的作品。</p>
+    <div class="meta-grid">
+      <div class="cell"><div class="k">创作者 Artist</div><div class="v">侯淑博 HOU Shubo</div></div>
+      <div class="cell"><div class="k">媒介 Medium</div><div class="v">装置 · 数字雕塑 · 影像</div></div>
+      <div class="cell"><div class="k">项目 Projects</div><div class="v">倒塌下的喘息 / 荒芜之躯</div></div>
+      <div class="cell"><div class="k">关键词 Keywords</div><div class="v">劳动 · 身体 · 工业 · 生态</div></div>
+    </div>
+    <div class="project">
+      <div class="proj-index">01</div>
+      <div class="section-head"><h2>倒塌下的喘息</h2><span class="en">Breath Under Collapse</span></div>
+      <div class="linkchips">
+        <a class="chip" href="https://vimeo.com/share/7a1ed763-f48b-4b45-a2a2-9f14d84e9869?share=copy&fl=ip&fe=ec" target="_blank" rel="noopener">▶ 视频 Vimeo</a>
+        <span class="chip">尺寸 96×150×195cm · 14″ 显示器</span>
+        <span class="chip">材料 面粉 · 铁 · 不锈钢</span>
+      </div>
+      <div class="prose" style="max-width:74ch;">
+        <p class="lede">在资本主义父权制的语境下，女性在家庭中时常处于从属角色。家务劳动被掩藏在"非生产性"的叙事中，使女性沦为边缘化的"他者"。</p>
+        <p>在作品中，面团的生命周期是重复性劳动的隐喻，它的可塑性与女性被外界塑造的身份特性相呼应；扭曲的形态暗示身体在劳动过程中的内外改造与文化传承的复杂关联。面团不同状态的变化，既是女性自我治愈的暗示，也象征着对外的抵抗。作品以厨房场域为核心研究对象，并书写文本小说搭建超现实叙事场域，使女性主体跨越时空边界，在历史与神话的叠合语境中重寻被遮蔽的劳动叙事，完成身份主体性的重构。</p>
+      </div>
+      ${gallery(P1,'cols-3','倒塌下的喘息')}
+    </div>
+    <div class="project">
+      <div class="proj-index">02</div>
+      <div class="section-head"><h2>荒芜之躯</h2><span class="en">The Barren Body</span></div>
+      <div class="linkchips">
+        <a class="chip" href="https://youtu.be/x-tPEOQoIUA?si=TRHkuatnArFIRIyr" target="_blank" rel="noopener">▶ 视频 YouTube</a>
+        <span class="chip">尺寸 86×150×64cm</span>
+        <span class="chip">材料 泥 · 沙 · 废墟铁块 · 铁丝铁网 · 煤球 · 红砖</span>
+      </div>
+      <div class="prose" style="max-width:74ch;">
+        <p class="lede">世纪之交产生了废墟，植物作为这场决斗的胜利者，带着人类工业的痕迹重新占领了工业场地。</p>
+        <p>该项目以数字与雕塑结合的方式，展现未来视角下被金属植物包裹的工业遗骸——警醒与赞歌同时记录在墓碑之上，提醒人类必须与自己的创造性与破坏性一起分享这个世界。作品以北方工业城市的成长经历为背景，依托 Blender 迭代数字模型，结合超积累植物与锈蚀材质完成视觉实验；同步开展实地废墟残片采集、环境音采样与三维扫描，最终融合数字建模、动态渲染与实体雕塑语言，借墓碑意象完成对工业文明、自然修复与时间循环关系的思辨表达。</p>
+      </div>
+      ${gallery(P2,'cols-3','荒芜之躯')}
+    </div>
+    ${prevNext('houshubo')}`;
+  },
+};
+
+/* ---------- 栏目视图 ---------- */
+const cardList = (extra='') => DESIGNERS.map((d,i)=>`
+  <a class="dcard" href="#/d/${d.slug}">
+    <span class="no">${String(i+1).padStart(2,'0')}</span>
+    <span class="go">进入 ›</span>
+    <div class="nm">${d.name}</div><div class="en">${d.en}</div>
+    <div class="wk">${d.work}</div>
+  </a>`).join('');
+
+const VIEWS = {
+  home:()=>`
+  <section class="home"><div class="home-inner">
+    <header class="home-head">
+      <div class="eyebrow">青年艺术与设计群展 · Youth Art &amp; Design</div>
+      <h1 class="home-title">刺儿头<span class="dot">生</span>长</h1>
+      <div class="home-en">S&nbsp;P&nbsp;I&nbsp;K&nbsp;Y&nbsp;&nbsp;G&nbsp;R&nbsp;O&nbsp;W&nbsp;T&nbsp;H</div>
+      <div class="home-subtitle">青年艺术与设计的未知海域
+        <div class="pillars"><span>征集</span><span>策展</span><span>出版</span><span>孵化</span></div>
+      </div>
+    </header>
+    <div class="poster-stage"><div class="poster-main">
+      <div class="poster-corner"></div>
+      <video src="${P_POSTER}动态海报1.MP4" autoplay muted loop playsinline poster="assets/posters/poster1.jpg"></video>
+      <span class="tag">Main Poster · 主视觉</span>
+    </div></div>
+    <div class="poster-row">
+      <div class="poster-sm"><span class="num">02</span><video src="${P_POSTER}动态海报2.MP4" autoplay muted loop playsinline poster="assets/posters/poster2.jpg"></video></div>
+      <div class="poster-sm"><span class="num">03</span><video src="${P_POSTER}动态海报3.MP4" autoplay muted loop playsinline poster="assets/posters/poster3.jpg"></video></div>
+      <div class="poster-sm"><span class="num">04</span><video src="${P_POSTER}动态海报4.MP4" autoplay muted loop playsinline poster="assets/posters/poster4.jpg"></video></div>
+    </div>
+    <div class="home-foot">2026.08.14 — 08.18 &nbsp;·&nbsp; 798 艺术区 水如书院 3 号展厅 &nbsp;·&nbsp; <b>A DESIGN LAB</b></div>
+  </div></section>`,
+
+  exhibition:()=>`
+  <div class="wrap page-pad">
+    <div class="eyebrow">Exhibition · 展览详情</div>
+    <h1 class="page-title">刺儿头<span class="zh-accent">生长</span></h1>
+    <p class="page-sub">青年艺术与设计的未知海域 —— 一场关于"不被规训之物如何生长"的群展。</p>
+    <div class="spikes"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="meta-grid">
+      <div class="cell"><div class="k">展期 Dates</div><div class="v">2026.08.14 — 08.18</div></div>
+      <div class="cell"><div class="k">地点 Venue</div><div class="v">798 艺术区<br>水如书院 3 号展厅</div></div>
+      <div class="cell"><div class="k">主办 Host</div><div class="v">A DESIGN LAB</div></div>
+      <div class="cell"><div class="k">单元 Program</div><div class="v">征集 · 策展 · 出版 · 孵化</div></div>
+    </div>
+    <div class="prose" style="margin-top:48px;max-width:74ch;">
+      <p class="lede">"刺儿头"是那些无法被归类、拒绝被驯服的青年创作者。他们像海面下暗涌的礁石，在既定秩序的边缘持续生长、彼此磨砺。本次展览把这片"未知海域"打捞上岸——8 位青年艺术家与设计师，用装置、影像、动画、平面与交互，呈现各自关于身体、劳动、技术、凝视与生育的诘问。</p>
+      <h3>关于展览</h3>
+      <p>我们不寻找"标准答案"式的作品，而是收集那些带刺的、未完成的、正在生长的表达。参展作品横跨实体雕塑与数字影像、AI 生成叙事与实时交互装置，它们共同构成一片流动的海域：没有固定航道，却处处是生命力。</p>
+      <h3>四个单元</h3>
+      <p><strong>征集</strong>——面向青年创作者公开征集作品，打捞被主流叙事忽略的声音；<br><strong>策展</strong>——以"边缘生长"为线索重新编排作品间的对话关系；<br><strong>出版</strong>——将展览凝结为可流通、可存档的出版物；<br><strong>孵化</strong>——为青年创作者提供后续的展示、资源与成长通道。</p>
+      <h3>观展信息</h3>
+      <p>免费开放 · 建议预约。作品中包含影像、实时摄像头交互与声音装置，部分交互作品需在现场设备体验。展厅内欢迎拍照，请勿触碰实体装置。</p>
+    </div>
+    <div class="section-head"><h2>参展创作者</h2><span class="en">8 Artists &amp; Designers</span></div>
+    <div class="designer-grid">${cardList()}</div>
+    <div class="prev-next">
+      <a href="#/"><span class="lbl">← Home</span>返回主页</a>
+      <a href="#/designers" class="n"><span class="lbl">Next →</span>设计师简介</a>
+    </div>
+  </div>`,
+
+  designers:()=>`
+  <div class="wrap page-pad">
+    <div class="eyebrow">Designers · 设计师简介</div>
+    <h1 class="page-title">八位<span class="zh-accent">刺儿头</span></h1>
+    <p class="page-sub">点击任一创作者，进入其独立作品板块 —— 每个板块按设计师姓名命名，呈现该创作者提交的全部内容。</p>
+    <div class="spikes"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="designer-grid" style="margin-top:40px;">${cardList()}</div>
+    <div class="prev-next">
+      <a href="#/exhibition"><span class="lbl">← Prev</span>展览详情</a>
+      <a href="#/works" class="n"><span class="lbl">Next →</span>作品介绍</a>
+    </div>
+  </div>`,
+
+  works:()=>{
+    const cards = DESIGNERS.map((d,i)=>`
+      <a class="dcard" href="#/d/${d.slug}">
+        <span class="no">${d.medium.toUpperCase()}</span><span class="go">查看 ›</span>
+        <div class="nm" style="font-size:22px;">${d.work.split('·')[0].split('/')[0].trim()}</div>
+        <div class="en">${d.en}</div><div class="wk">${d.name} · ${d.medium}</div>
+      </a>`).join('');
+    return `
+    <div class="wrap page-pad">
+      <div class="eyebrow">Works · 作品介绍</div>
+      <h1 class="page-title">正在<span class="zh-accent">生长</span>的作品</h1>
+      <p class="page-sub">从实体装置到 AI 生成影像，从动画短片到实时摄像头交互 —— 一片没有固定航道的创作海域。</p>
+      <div class="section-head"><h2>按媒介 · By Medium</h2><span class="en">Installation / Film / Interactive</span></div>
+      <div class="designer-grid">${cards}</div>
+      <div class="section-head"><h2>策展语 · Curatorial Note</h2><span class="en">Curator</span></div>
+      <p class="lede" style="font-family:var(--cn);">这批作品共享一种"刺"的姿态：它们不迎合、不圆滑，带着未被打磨的棱角。侯淑博用面团与锈铁谈论劳动与废墟；呙瑶以棉花与红线追问生育自主；杨源深在动画里拉扯主观与客观的时间；葛思彤把观众的凝视变成算法监控的素材；王子午让 AI 新闻系统在真实与虚构间失效；周小冉把网络评论投射到雕塑之上；艾语萌用古籍并置网络黑话；刁维婷则迷恋植物式的"中间状态"。它们各自生长，又在这片海域里彼此呼应。</p>
+      <div class="prev-next">
+        <a href="#/designers"><span class="lbl">← Prev</span>设计师简介</a>
+        <a href="#/" class="n"><span class="lbl">Home →</span>返回主页</a>
+      </div>
+    </div>`;
+  },
+};
+
+/* ---------- 侧边栏 ---------- */
+function buildSidebar(route){
+  const NAV=[
+    {hash:'#/exhibition',idx:'01',label:'展览详情'},
+    {hash:'#/designers', idx:'02',label:'设计师简介',sub:true},
+    {hash:'#/works',     idx:'03',label:'作品介绍'},
+  ];
+  const isDesigner = route.view==='designer';
+  const nav = NAV.map(n=>{
+    const active = (route.hash===n.hash) || (n.sub && (isDesigner||route.view==='designers'));
+    if(n.sub){
+      const open = active?'open':'';
+      const subs = DESIGNERS.map(d=>`<li><a href="#/d/${d.slug}" class="${route.slug===d.slug?'active':''}"><span>${d.name}</span><span class="n-en">${d.en}</span></a></li>`).join('');
+      return `<li>
+        <div class="nav-link nav-toggle ${open} ${route.view==='designers'?'active':''}" data-toggle>
+          <span class="idx">${n.idx}</span><span>${n.label}</span><span class="caret">▶</span></div>
+        <ul class="sb-sub ${open}">${subs}</ul></li>`;
+    }
+    return `<li><a href="${n.hash}" class="nav-link ${active?'active':''}"><span class="idx">${n.idx}</span><span>${n.label}</span><span class="spike"></span></a></li>`;
+  }).join('');
+
+  document.querySelector('.sidebar').innerHTML=`
+    <a href="#/" class="sb-brand"><div class="mark">刺儿头<b>生长</b></div><div class="en">Spiky&nbsp;Growth · A Design Lab</div></a>
+    <div class="sb-rule"></div>
+    <ul class="sb-nav">${nav}</ul>
+    <div class="sb-spacer"></div>
+    <div class="sb-auth"><button class="btn-auth" data-open-auth><span class="tri"></span>注册 / 登录</button></div>
+    <div class="sb-foot">2026.08.14 — 08.18<br>798 艺术区 · 水如书院 3 号展厅</div>`;
+
+  document.querySelectorAll('[data-toggle]').forEach(t=>{
+    t.addEventListener('click',e=>{
+      if(e.target.closest('.caret')){t.classList.toggle('open');t.nextElementSibling.classList.toggle('open');}
+      else location.hash='#/designers';
+    });
+  });
+}
+
+/* ---------- 路由 ---------- */
+function parseHash(){
+  const h=location.hash||'#/';
+  const m=h.match(/^#\/d\/([a-z]+)/);
+  if(m) return {hash:h,view:'designer',slug:m[1]};
+  if(h.startsWith('#/exhibition')) return {hash:h,view:'exhibition'};
+  if(h.startsWith('#/designers'))  return {hash:h,view:'designers'};
+  if(h.startsWith('#/works'))      return {hash:h,view:'works'};
+  return {hash:'#/',view:'home'};
+}
+
+function render(){
+  const route=parseHash();
+  buildSidebar(route);
+  const app=document.getElementById('app');
+  let html='';
+  if(route.view==='designer'){
+    const d=DESIGNERS.find(x=>x.slug===route.slug);
+    html = d ? DETAIL[d.slug](d) : VIEWS.designers();
+  }else{
+    html = (VIEWS[route.view]||VIEWS.home)();
+  }
+  app.innerHTML=`<div class="view active">${html}</div>`;
+  initGalleries();
+  window.scrollTo(0,0);
+  // 关闭移动端菜单
+  document.querySelector('.sidebar')?.classList.remove('open');
+  document.querySelector('.scrim')?.classList.remove('open');
+}
+
+/* ---------- 注册 / 登录弹窗 ---------- */
+function buildAuthModal(){
+  const m=document.createElement('div');m.className='modal-mask';m.id='authModal';
+  m.innerHTML=`<div class="modal" role="dialog" aria-modal="true">
+    <div class="mtop"><div class="thorns"><i></i><i></i><i></i></div>
+      <div class="mk" id="authTitle">加入刺儿头</div><div class="me">Register · Login</div>
+      <button class="modal-close" data-close-auth>&times;</button></div>
+    <div class="tabs"><button data-tab="register" class="active">注册</button><button data-tab="login">登录</button></div>
+    <form class="mform" id="authForm">
+      <div class="field" data-reg><label>昵称 / Name</label><input type="text" name="name" placeholder="你的名字"></div>
+      <div class="field"><label>邮箱 / Email</label><input type="email" name="email" placeholder="you@example.com"></div>
+      <div class="field"><label>密码 / Password</label><input type="password" name="pwd" placeholder="••••••••"></div>
+      <button type="submit" class="btn-auth"><span class="tri"></span><span id="authSubmit">创建账户</span></button>
+      <div class="hint" id="authHint">已经有账户了？<a href="#" data-tab="login">直接登录 →</a></div>
+    </form></div>`;
+  document.body.appendChild(m);
+  let mode='register';
+  const setMode=mm=>{mode=mm;
+    m.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===mm));
+    m.querySelector('[data-reg]').style.display=mm==='register'?'':'none';
+    m.querySelector('#authTitle').textContent=mm==='register'?'加入刺儿头':'欢迎回来';
+    m.querySelector('#authSubmit').textContent=mm==='register'?'创建账户':'登 录';
+    m.querySelector('#authHint').innerHTML=mm==='register'?'已经有账户了？<a href="#" data-tab="login">直接登录 →</a>':'还没有账户？<a href="#" data-tab="register">立即注册 →</a>';};
+  m.addEventListener('click',e=>{
+    if(e.target.dataset.tab){e.preventDefault();setMode(e.target.dataset.tab);}
+    if(e.target.hasAttribute('data-close-auth')||e.target===m)m.classList.remove('open');});
+  m.querySelector('#authForm').addEventListener('submit',e=>{e.preventDefault();
+    e.target.querySelector('#authSubmit').textContent=mode==='register'?'✓ 已提交（演示）':'✓ 已登录（演示）';
+    setTimeout(()=>m.classList.remove('open'),1100);});
+}
+
+/* ---------- 图片灯箱 ---------- */
+let LB=[],LBI=0;
+function buildLightbox(){
+  const lb=document.createElement('div');lb.className='lightbox';lb.id='lightbox';
+  lb.innerHTML=`<button class="lb-close" data-lb-close>&times;</button>
+    <button class="lb-nav lb-prev" data-lb-prev>‹</button><img id="lbImg" alt="">
+    <button class="lb-nav lb-next" data-lb-next>›</button><div class="lb-cap" id="lbCap"></div>`;
+  document.body.appendChild(lb);
+  lb.addEventListener('click',e=>{
+    if(e.target.hasAttribute('data-lb-close')||e.target===lb)lb.classList.remove('open');
+    if(e.target.hasAttribute('data-lb-prev'))lbGo(-1);
+    if(e.target.hasAttribute('data-lb-next'))lbGo(1);});
+  document.addEventListener('keydown',e=>{
+    if(!lb.classList.contains('open'))return;
+    if(e.key==='Escape')lb.classList.remove('open');
+    if(e.key==='ArrowLeft')lbGo(-1);
+    if(e.key==='ArrowRight')lbGo(1);});
+}
+function lbGo(d){LBI=(LBI+d+LB.length)%LB.length;
+  document.getElementById('lbImg').src=LB[LBI];
+  document.getElementById('lbCap').textContent=`${LBI+1} / ${LB.length}`;}
+function initGalleries(){
+  document.querySelectorAll('[data-gallery]').forEach(g=>{
+    const imgs=[...g.querySelectorAll('img')].map(i=>i.getAttribute('src'));
+    g.querySelectorAll('img').forEach((im,i)=>im.addEventListener('click',()=>{
+      LB=imgs;LBI=i;document.getElementById('lbImg').src=imgs[i];
+      document.getElementById('lbCap').textContent=`${i+1} / ${imgs.length}`;
+      document.getElementById('lightbox').classList.add('open');}));
+  });
+}
+
+/* ---------- 移动端菜单 ---------- */
+function initMobile(){
+  const btn=document.createElement('button');btn.className='menu-btn';btn.innerHTML='<span></span>';
+  const scrim=document.createElement('div');scrim.className='scrim';
+  document.body.append(btn,scrim);
+  const sb=document.querySelector('.sidebar');
+  btn.addEventListener('click',()=>{sb.classList.toggle('open');scrim.classList.toggle('open');});
+  scrim.addEventListener('click',()=>{sb.classList.remove('open');scrim.classList.remove('open');});
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  buildAuthModal();buildLightbox();initMobile();
+  document.body.addEventListener('click',e=>{if(e.target.closest('[data-open-auth]'))document.getElementById('authModal').classList.add('open');});
+  window.addEventListener('hashchange',render);
+  render();
+});
+</script>
+</body>
+</html>
